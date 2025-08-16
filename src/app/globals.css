@@ -1,26 +1,83 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Satisfy&display=swap');
 @import "tailwindcss";
+@import "tw-animate-css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Keeping just the minimal reset that won't affect your structure */
+html, body {
+  margin: 0;
+  padding: 0;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* Your existing global styles continue below */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Geist', sans-serif;
+  scroll-behavior: smooth;
 }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.animate-float {
+  animation: float 5s ease-in-out infinite;
+}
+
+/* Add this for better fade-in animation */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Add these CSS variables to your existing CSS */
+:root {
+  --chart-1: #6366f1;
+  --chart-2: #8b5cf6;
+  --chart-3: #d946ef;
+  --chart-4: #ec4899;
+  --chart-5: #f43f5e;
+  --color-chrome: #6366f1;
+  --color-safari: #8b5cf6;
+  --color-firefox: #d946ef;
+  --color-edge: #ec4899;
+  --color-other: #f43f5e;
+}
+
+/* Add these styles at the end of your globals.css file */
+
+/* Force browser to extend background to very edges */
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: #0b0f2f; /* Match your deep background color */
+  overflow-x: hidden;
+}
+
+/* This creates a hard-edge override for any margin/border issues */
+body::after {
+  content: "";
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px; /* Slightly taller than most margin lines */
+  background: #5a189a; /* Use your exact background color */
+  z-index: 9999;
+}
+
+/* Copyright text styling to make it part of the design */
+body > footer,
+body > div > footer,
+body > div:last-child > div:last-child {
+  position: relative;
+  color: rgba(139, 92, 246, 0.6); /* Use your purple with opacity */
+  text-align: center;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  padding: 1rem;
+  background: transparent;
+  z-index: 50;
+}
+
