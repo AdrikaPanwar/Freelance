@@ -1,184 +1,161 @@
 "use client";
 import { motion, AnimatePresence } from "framer-motion";
-import { useEffect, useState, useRef, JSX } from "react";
+import { useEffect, useState } from "react";
 import MovingBoxesBackground from "@/components/MovingBoxesBackground";
-import { X, Menu } from "lucide-react";
+import { X } from "lucide-react";
 import CircleCursor from "@/components/CircleCursor";
 import { SimpleRadialChart } from "@/components/SimpleRadialChart";
 
-// Waving hand component with cross-browser animation
-const WavingHand = () => {
-  return (
-    <span style={{
-      display: "inline-block",
-      animation: "wave 1.5s infinite",
-      fontSize: "0.9em",
-      transformOrigin: "70% 70%", // Sets pivot point for rotation
-      WebkitTransformOrigin: "70% 70%" // For Safari compatibility
-    }}>👋
-      <style jsx>{`
-        @keyframes wave {
-          0% { transform: rotate(0deg); }
-          10% { transform: rotate(14deg); }
-          20% { transform: rotate(-8deg); }
-          30% { transform: rotate(14deg); }
-          40% { transform: rotate(-4deg); }
-          50% { transform: rotate(10deg); }
-          60% { transform: rotate(0deg); }
-          100% { transform: rotate(0deg); }
-        }
-        @-webkit-keyframes wave {
-          0% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
-          10% { -webkit-transform: rotate(14deg); transform: rotate(14deg); }
-          20% { -webkit-transform: rotate(-8deg); transform: rotate(-8deg); }
-          30% { -webkit-transform: rotate(14deg); transform: rotate(14deg); }
-          40% { -webkit-transform: rotate(-4deg); transform: rotate(-4deg); }
-          50% { -webkit-transform: rotate(10deg); transform: rotate(10deg); }
-          60% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
-          100% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
-        }
-      `}</style>
+  // Adaptive approach with lower opacity and browser-specific styles
+  // Glass effect navbar hover styles (base). The actual opening/closing flash
+  // animation is handled by framer-motion in the JSX.
+  const navbarStyles = `
+    .nav-link-direct {
+      position: relative;
+      display: block;
+      width: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      padding: 12px 16px;
+      overflow: hidden;
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
+      background: transparent;
+      border: none;
+    }
+
+    .nav-link-direct::before { display:none; content: ''; }
+
+    .nav-hover-bg {
+      position: absolute;
+      top: 0; right: 0; bottom: 0; left: 0;
+      margin: 0;
+      background: rgba(255,255,255,0.10);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 6px;
+      border: none;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.08);
+      opacity: 0;
+      transform-origin: left;
+      pointer-events: none;
+      z-index: 2;
+      will-change: transform, opacity;
+      transform: scaleX(0);
+    }
+
+    .nav-text-direct {
+      position: relative; display: inline-block; color: white; z-index: 3;
+      padding: 2px 6px; border-radius: 3px; transition: color 160ms ease;
+    }
+
+    @media screen and (-webkit-min-device-pixel-ratio:0) {
+      .nav-link-direct { isolation: isolate; }
+      .nav-hover-bg { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    }
+
+    @-moz-document url-prefix() { .nav-hover-bg { background: rgba(255,255,255,0.12); } }
+
+    svg path { transition: stroke 0.3s ease; }
+  `;
+
+  // Small helper components that were removed accidentally earlier
+  const WavingHand = () => (
+    <span style={{ display: 'inline-block', animation: 'wave 1.5s infinite', fontSize: '0.9em', transformOrigin: '70% 70%' }}>
+      👋
+      <style jsx>{`@keyframes wave { 0%{transform:rotate(0)}10%{transform:rotate(14deg)}20%{transform:rotate(-8deg)}30%{transform:rotate(14deg)}40%{transform:rotate(-4deg)}50%{transform:rotate(10deg)}60%{transform:rotate(0)}100%{transform:rotate(0)} }`}</style>
     </span>
   );
-};
 
-// TypedText component for text that types out with cursor
-const TypedText = ({ 
-  text, 
-  showCursor, 
-  emoji = null,
-  className = "",
-  isBold = true
-}: { 
-  text: string; 
-  showCursor: boolean;
-  emoji?: JSX.Element | null;
-  className?: string;
-  isBold?: boolean;
-}) => {
-  const fontWeight = isBold ? 'font-bold' : 'font-normal';
-  
-  return (
-    <div className={`text-white text-4xl ${fontWeight} flex items-center ${className}`}>
-      {text}
-      {emoji}
-      {showCursor && 
-        <span className="ml-1 inline-block w-3 h-6 bg-blue-200 animate-blink"></span>
-      }
+  const TypedText = ({ text, showCursor, emoji = null, className = '', isBold = true }: { text: string; showCursor: boolean; emoji?: React.ReactNode | null; className?: string; isBold?: boolean }) => (
+    <div className={`text-white text-4xl ${isBold ? 'font-bold' : 'font-normal'} flex items-center ${className}`}>
+      {text}{emoji}{showCursor && <span className="ml-1 inline-block w-3 h-6 bg-blue-200 animate-blink"></span>}
     </div>
   );
-};
 
-// Direct component for I'm Vishal with purple gradient I'm
-const NameText = ({ 
-  text,
-  showCursor, 
-  emoji = null,
-  className = ""
-}: {
-  text: string;
-  showCursor: boolean;
-  emoji?: JSX.Element | null;
-  className?: string;
-}) => {
-  return (
-    <div className={`text-white text-4xl font-bold flex items-center ${className}`}>
-      <span className="bg-gradient-to-r from-purple-500 to-indigo-500 text-transparent bg-clip-text tracking-wider font-extrabold">I'm</span>
-      <span className="ml-2 tracking-wider">Vishal</span>
-      {emoji}
-      {showCursor && 
-        <span className="ml-1 inline-block w-3 h-6 bg-blue-200 animate-blink"></span>
-      }
+  const NameText = ({ showCursor, emoji = null, className = '' }: { showCursor: boolean; emoji?: React.ReactNode | null; className?: string }) => (
+    <div className={`text-4xl font-bold flex items-center ${className}`}>
+      <span className="bg-gradient-to-r from-purple-500 to-indigo-500 text-transparent bg-clip-text tracking-wider font-extrabold">I&apos;m</span>
+  <span className="ml-2 tracking-wider text-white">wanxio</span>
+      {emoji}{showCursor && <span className="ml-1 inline-block w-3 h-6 bg-blue-200 animate-blink"></span>}
     </div>
   );
-};
 
-// Simple Navbar component
-const SimpleNavbar = () => {
+  const SimpleNavbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  
-  const toggleMenu = () => {
-    setIsOpen(!isOpen);
-  };
-  
-  // Navigation links
-  const navLinks = [
-    { href: "#home", label: "Home" },
-    { href: "#about", label: "About" },
-    { href: "#mentorship", label: "Mentorship" },
-    { href: "#testimonials", label: "Testimonials" },
-    { href: "#contact", label: "Contact" },
-  ];
-  
-  return (
-    <>
-      {/* Icon in the top-right corner - improved for touch devices */}
-      <button
-        className="fixed top-6 right-6 z-50 focus:outline-none cursor-pointer rounded-full w-12 h-12 flex items-center justify-center"
-        onClick={toggleMenu}
-        aria-label={isOpen ? "Close menu" : "Open menu"}
-        style={{ WebkitTapHighlightColor: 'transparent' }}
-      >
-        <div className="cursor-pointer rounded-full w-full h-full flex items-center justify-center">
-          {isOpen ? (
-            <X size={30} className="text-white cursor-pointer" strokeWidth={2.5} />
-          ) : (
-            // Classy two-line menu icon with staggered lines - made bolder
-            <div className="w-8 h-6 flex flex-col justify-center group cursor-pointer">
-              <span className="w-full h-[2px] bg-white block transform transition-all duration-300 group-hover:w-3/4"></span>
-              <span className="w-3/4 h-[2px] bg-white block mt-2 ml-auto transform transition-all duration-300 group-hover:w-full"></span>
-            </div>
+    const toggleMenu = () => setIsOpen(!isOpen);
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+    const navLinks = [
+      { href: "#home", label: "Home" },
+      { href: "#about", label: "About" },
+      { href: "#mentorship", label: "Mentorship" },
+      { href: "#testimonials", label: "Testimonials" },
+      { href: "#contact", label: "Contact" },
+    ];
+
+    return (
+      <>
+        <style jsx global>{navbarStyles}</style>
+        <button
+          className="fixed top-6 right-6 z-50 focus:outline-none cursor-pointer rounded-full w-12 h-12 flex items-center justify-center"
+          onClick={toggleMenu}
+          aria-label={isOpen ? "Close menu" : "Open menu"}
+          style={{ WebkitTapHighlightColor: 'transparent', outline: 'none', padding: '10px', margin: '-10px', background: 'transparent' }}
+          data-cursor-pointer="true"
+        >
+          <div className="cursor-pointer rounded-full w-full h-full flex items-center justify-center" style={{ cursor: 'pointer' }}>
+            {isOpen ? (
+              <X size={30} className="text-white cursor-pointer" strokeWidth={2.5} style={{ pointerEvents: 'none', fill: 'transparent', stroke: 'white', display: 'block' }} />
+            ) : (
+              <div className="w-8 h-6 flex flex-col justify-center cursor-pointer" style={{ position: 'relative', transform: 'translateZ(0)' }}>
+                <span className="w-full h-[2px] bg-white block" style={{ transition: 'width 0.3s ease', width: '100%' }}></span>
+                <span className="h-[2px] bg-white block mt-2 ml-auto" style={{ transition: 'width 0.3s ease', width: '75%' }}></span>
+              </div>
+            )}
+          </div>
+        </button>
+
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }} className="fixed top-0 right-0 h-full w-full sm:w-3/4 md:w-1/2 bg-gray-900/90 backdrop-blur-md shadow-xl z-40 pt-24" style={{ WebkitBackdropFilter: 'blur(8px)', backdropFilter: 'blur(8px)' }} data-testid="navbar-menu">
+              <nav className="relative z-10">
+                <ul className="flex flex-col space-y-8 px-6 sm:px-12">
+                  {navLinks.map((link, index) => (
+                    <motion.li key={link.href} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, delay: 0.1 + index * 0.05 }} className="w-full">
+                      <a
+                        href={link.href}
+                        className="nav-link-direct block w-full text-xl cursor-pointer"
+                        onClick={() => setIsOpen(false)}
+                        data-cursor-pointer="true"
+                        data-index={index}
+                        onMouseEnter={() => setHoveredIndex(index)}
+                        onMouseLeave={() => setHoveredIndex(null)}
+                        onFocus={() => setHoveredIndex(index)}
+                        onBlur={() => setHoveredIndex(null)}
+                        style={{ position: 'relative', overflow: 'hidden', transform: 'translateZ(0)' }}
+                      >
+                        <motion.div
+                          className="nav-hover-bg"
+                          style={{ backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', borderRadius: '4px', boxShadow: '0 4px 15px rgba(0,0,0,0.1)', transformOrigin: 'left' }}
+                          initial={{ scaleX: 0, opacity: 0 }}
+                          animate={hoveredIndex === index ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }}
+                          transition={{ duration: 0.36, ease: [0.2, 0.9, 0.2, 1] }}
+                        />
+                        <span className={`nav-text-direct ${hoveredIndex === index ? 'text-[#a855f7] drop-shadow-[0_0_10px_rgba(168,85,247,0.35)]' : ''}`}>{link.label}</span>
+                      </a>
+                    </motion.li>
+                  ))}
+                </ul>
+              </nav>
+            </motion.div>
           )}
-        </div>
-      </button>
-      
-      {/* Sidebar navigation menu with improved cross-browser styling */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed top-0 right-0 h-full w-full sm:w-3/4 md:w-1/2 bg-gray-900/90 backdrop-blur-md shadow-xl z-40 pt-24"
-            style={{ 
-              WebkitBackdropFilter: 'blur(8px)',
-              backdropFilter: 'blur(8px)'
-            }}
-          >
-            <nav className="relative z-10">
-              <ul className="flex flex-col space-y-8 px-6 sm:px-12">
-                {navLinks.map((link, index) => (
-                  <motion.li
-                    key={link.href}
-                    initial={{ opacity: 0, x: 40 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.3, delay: 0.1 + index * 0.05 }}
-                    className="w-full"
-                  >
-                    <a
-                      href={link.href}
-                      className="block relative py-3 w-full text-white text-xl cursor-pointer group"
-                      onClick={() => setIsOpen(false)}
-                    >
-                      {/* Extended splash effect with wider coverage and reduced height */}
-                      <span className="absolute left-[-36px] right-[-36px] top-[2px] bottom-[2px] bg-white/40 origin-left transform scale-x-0 group-hover:scale-x-100 transition-transform duration-200 ease-out -z-10"></span>
-                      
-                      {/* Text with purple hover */}
-                      <span className="relative z-10 group-hover:text-purple-400 transition-colors duration-200">
-                        {link.label}
-                      </span>
-                    </a>
-                  </motion.li>
-                ))}
-              </ul>
-            </nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
-  );
-};
+        </AnimatePresence>
+      </>
+    );
+  };
 
 export default function HomePage() {
   // Text to type
@@ -194,22 +171,71 @@ export default function HomePage() {
   const [heyTyping, setHeyTyping] = useState(true);
   const [nameTyping, setNameTyping] = useState(false);
   
-  // Added state for device detection
-  const [isMobile, setIsMobile] = useState(false);
-  
   useEffect(() => {
-    // Detect mobile devices for better responsiveness
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
+    // Check for viewport size for responsiveness
+    const handleResize = () => {
+      // Set viewport height variable
+      document.documentElement.style.setProperty('--vh', `${window.innerHeight * 0.01}px`);
     };
     
-    // Initial check
-    checkMobile();
+    // Enhanced browser detection with adaptive styles for hover effects
+    const detectBrowser = () => {
+      // More accurate browser detection
+      const ua = navigator.userAgent.toLowerCase();
+      const isChrome = /chrome|crios/i.test(ua) && !/edge|edg/i.test(ua) && !/opr|opera/i.test(ua);
+      const isFirefox = /firefox|fxios/i.test(ua);
+      const isSafari = (/safari/i.test(ua) && !/chrome|chromium/i.test(ua)) || 
+                        (/applewebkit/i.test(ua) && !/chrome|chromium|safari/i.test(ua));
+      const isIOS = /ipad|iphone|ipod/i.test(ua);
+      const isEdge = /edge|edg/i.test(ua);
+      
+      // Add classes to document root for CSS targeting
+      if (isChrome) {
+        document.documentElement.classList.add('chrome-browser');
+        // Special Chrome fixes
+        document.body.style.setProperty('--browser-prefix', '-webkit-');
+        document.body.style.setProperty('--hover-opacity', '0.15'); // Lower opacity for Chrome
+        document.body.style.setProperty('--hover-intensity', '0.7'); // Lower intensity for Chrome
+      }
+      if (isFirefox) {
+        document.documentElement.classList.add('firefox-browser');
+        // Special Firefox fixes
+        document.body.style.setProperty('--browser-prefix', '-moz-');
+        document.body.style.setProperty('--hover-opacity', '0.25'); // Higher opacity for Firefox
+        document.body.style.setProperty('--hover-intensity', '0.9'); // Higher intensity for Firefox
+      }
+      if (isSafari) {
+        document.documentElement.classList.add('safari-browser');
+        // Special Safari fixes
+        document.body.style.setProperty('--browser-prefix', '-webkit-');
+        document.body.style.setProperty('--hover-opacity', '0.2'); // Medium opacity for Safari
+        document.body.style.setProperty('--hover-intensity', '0.8'); // Medium intensity for Safari
+      }
+      if (isEdge) {
+        document.documentElement.classList.add('edge-browser');
+        document.body.style.setProperty('--hover-opacity', '0.15'); // Lower opacity for Edge
+        document.body.style.setProperty('--hover-intensity', '0.7'); // Lower intensity for Edge
+      }
+      if (isIOS) {
+        document.documentElement.classList.add('ios-device');
+      }
+      
+      // Add a universal class for browsers with known hover issues
+      if (isChrome || isEdge) {
+        document.documentElement.classList.add('hover-issues');
+      }
+      
+      // Force layout recalculation to apply browser-specific styles
+      void document.body.offsetHeight;
+    };
     
-    // Listen for resize events
-    window.addEventListener('resize', checkMobile);
+    // Run browser detection immediately
+    detectBrowser();
     
-    return () => window.removeEventListener('resize', checkMobile);
+    window.addEventListener('resize', handleResize);
+    handleResize();
+    
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
   
   useEffect(() => {
@@ -257,10 +283,10 @@ export default function HomePage() {
       return () => clearInterval(interval);
     };
     
-    // Function to type I'm Vishal message
+  // Function to type I'm wanxio message
     const typeName = () => {
       let i = 0;
-      const fullName = "I'm Vishal";
+  const fullName = "I'm wanxio";
       setShowHandName(false);
       setNameTyping(true);
       setNameFullyTyped(false);
@@ -285,21 +311,21 @@ export default function HomePage() {
       return () => clearInterval(interval);
     };
     
-    // Function to erase I'm Vishal message
+  // Function to erase I'm wanxio message
     const eraseName = () => {
-      let i = "I'm Vishal".length;
+  let i = "I'm wanxio".length;
       setNameTyping(true);
       setShowHandName(false);
       setNameFullyTyped(false);
       
       const interval = setInterval(() => {
         if (i >= 0) {
-          setTypedName("I'm Vishal".slice(0, i));
+          setTypedName("I'm wanxio".slice(0, i));
           i--;
         } else {
           clearInterval(interval);
           
-          // After erasing I'm Vishal, erase Hey!
+          // After erasing I'm wanxio, erase Hey!
           typingTimeout = setTimeout(() => {
             eraseHey();
           }, 500);
@@ -318,15 +344,14 @@ export default function HomePage() {
     };
   }, []);
 
-  // Special rendering for I'm Vishal based on typing progress
+  // Special rendering for I'm wanxio based on typing progress
   const renderNameText = () => {
     if (nameFullyTyped) {
       return (
         <NameText
-          text=""
           showCursor={nameTyping}
           emoji={showHandName ? <WavingHand /> : null}
-          className="text-purple-400 text-6xl sm:text-7xl md:text-8xl"
+          className="text-6xl sm:text-7xl md:text-8xl"
         />
       );
     } else if (typedName.length > 0) {
@@ -335,7 +360,7 @@ export default function HomePage() {
       const isFullIm = typedName.length >= 3;
       
       return (
-        <div className="text-white text-6xl sm:text-7xl md:text-8xl font-bold flex items-center text-purple-400">
+        <div className="text-6xl sm:text-7xl md:text-8xl font-bold flex items-center">
           {hasIm && (
             <span className="bg-gradient-to-r from-purple-500 to-indigo-500 text-transparent bg-clip-text tracking-wider font-extrabold">
               {isFullIm ? "I'm" : typedName}
@@ -343,7 +368,7 @@ export default function HomePage() {
           )}
           
           {isFullIm && typedName.length > 3 && (
-            <span className="ml-2 tracking-wider">
+            <span className="ml-2 tracking-wider text-white">
               {typedName.substring(3)}
             </span>
           )}
@@ -359,20 +384,23 @@ export default function HomePage() {
     }
   };
 
-  // Modified return statement - remove the inline style that's causing conflicts
+  // Modified return statement with no background color in main
   return (
-    <main className="relative w-full min-h-screen overflow-hidden bg-gradient-to-br from-black via-[#0b0f2f] to-[#5a189a]">
+    <main className="w-full min-h-screen overflow-hidden" style={{ background: 'transparent' }}>
+      {/* Background as the first element */}
       <MovingBoxesBackground />
+      
+      {/* UI Elements on top of background */}
       <CircleCursor />
       <SimpleNavbar />
       
-      <div className="relative z-10 flex flex-col md:flex-row items-center justify-between min-h-screen px-4 md:px-12">
-        {/* Left side content - adjusted with more right margin */}
-        <div className="flex flex-col w-full max-w-3xl mx-auto md:ml-0 md:mr-auto">
-          {/* Your content with adjusted positioning - moved further right */}
-          <div className="flex flex-col space-y-6 md:space-y-10">
-            {/* Hey! text - with responsive padding */}
-            <div className="flex justify-start pl-8 sm:pl-16 md:pl-32">
+      <div className="relative z-10 flex flex-col md:flex-row items-center justify-center md:justify-between min-h-screen px-4 md:px-12">
+        {/* Left side content - centered for mobile, adjusted for desktop */}
+        <div className="flex flex-col w-full max-w-3xl mx-auto md:ml-0 md:mr-auto mt-16 sm:mt-20 md:mt-0">
+          {/* Content container with improved responsive layout */}
+          <div className="flex flex-col space-y-6 md:space-y-10 items-center md:items-start">
+            {/* Hey! text - centered on mobile, left-aligned on larger screens */}
+            <div className="flex justify-center md:justify-start md:pl-32 w-full">
               {typedHey.length > 0 && (
                 <TypedText 
                   text={typedHey} 
@@ -383,8 +411,8 @@ export default function HomePage() {
               )}
             </div>
             
-            {/* I'm Vishal text - with responsive padding */}
-            <div className="flex justify-start pl-8 sm:pl-16 md:pl-32 min-h-[80px]">
+            {/* I'm wanxio text - centered on mobile, left-aligned on larger screens */}
+            <div className="flex justify-center md:justify-start md:pl-32 min-h-[80px] w-full">
               {typedName.length > 0 && renderNameText()}
             </div>
           </div>

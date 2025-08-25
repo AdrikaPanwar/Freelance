@@ -37,6 +37,8 @@ body {
   --chart-3: #d946ef;
   --chart-4: #ec4899;
   --chart-5: #f43f5e;
+  /* opacity for brand/logo that will be driven by scroll (1 = visible, 0 = hidden) */
+  --brand-opacity: 1;
   --color-chrome: #6366f1;
   --color-safari: #8b5cf6;
   --color-firefox: #d946ef;
@@ -46,13 +48,14 @@ body {
 
 /* Add these styles at the end of your globals.css file */
 
-/* Force browser to extend background to very edges */
+/* Force browser to extend background to very edges but allow background component to be visible */
 html, body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
-  background: #0b0f2f; /* Match your deep background color */
+  background: transparent; /* Remove background color to let MovingBoxesBackground show */
   overflow-x: hidden;
+  position: relative; /* Ensure proper stacking context */
 }
 
 /* This creates a hard-edge override for any margin/border issues */
@@ -79,5 +82,300 @@ body > div:last-child > div:last-child {
   padding: 1rem;
   background: transparent;
   z-index: 50;
+}
+
+/* ==================== Cross-Browser & Multi-Device Compatibility ==================== */
+
+/* Custom cursor handling */
+.cursor-custom * {
+  cursor: none !important;
+}
+
+/* But restore default cursor for touch devices */
+.touch-device * {
+  cursor: default !important;
+}
+
+/* Interactive elements styling - ensure they're identifiable on all browsers */
+.cursor-pointer, 
+button, 
+a, 
+[data-cursor-pointer="true"], 
+input[type="button"],
+input[type="submit"],
+.group-hover\:w-3\/4:hover,
+.group-hover\:w-full:hover,
+.group-hover\:scale-x-100:hover {
+  cursor: pointer !important;
+}
+
+/* Ensure backdrop-filter works across browsers */
+@supports not (backdrop-filter: blur(8px)) {
+  .backdrop-blur-md, .backdrop-blur-sm {
+    background-color: rgba(17, 24, 39, 0.95) !important; /* fallback to darker background */
+  }
+  
+  /* For menu background */
+  .bg-gray-900\/90.backdrop-blur-md {
+    background-color: rgba(17, 24, 39, 0.95) !important;
+  }
+}
+
+/* WebKit-specific fixes */
+@media screen and (-webkit-min-device-pixel-ratio:0) {
+  .bg-gradient-to-r.from-purple-500.to-indigo-500.text-transparent.bg-clip-text {
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+
+/* Make sure group hover works across all browsers */
+.group:hover .group-hover\:w-3\/4 {
+  width: 75% !important;
+}
+
+.group:hover .group-hover\:w-full {
+  width: 100% !important;
+}
+
+.group:hover .group-hover\:scale-x-100 {
+  transform: scaleX(1) !important;
+  -webkit-transform: scaleX(1) !important;
+  -moz-transform: scaleX(1) !important;
+  -ms-transform: scaleX(1) !important;
+}
+
+.group:hover .group-hover\:text-purple-400 {
+  color: var(--chart-2, #8b5cf6) !important;
+}
+
+/* ==================== Navbar and Interactive Elements cross-browser fixes ==================== */
+
+/* Hamburger menu button hover effects */
+[aria-label="Open menu"]:hover div span:first-child {
+  width: 75% !important;
+}
+
+[aria-label="Open menu"]:hover div span:last-child {
+  width: 100% !important;
+}
+
+/* Glass effect hover styles for interactive elements */
+[aria-label="Scroll down to content"] {
+  position: relative;
+  overflow: hidden;
+}
+
+[aria-label="Scroll down to content"]::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: -1;
+}
+
+[aria-label="Scroll down to content"]:hover::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Shadow glow effect utility */
+.shadow-glow {
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.shadow-glow:hover {
+  box-shadow: 0 0 15px rgba(139, 92, 246, 0.2), 0 0 5px rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+/* Browser-specific shadow-glow fixes */
+.firefox-browser .shadow-glow:hover {
+  background-color: rgba(139, 92, 246, 0.1);
+}
+
+.safari-browser .shadow-glow:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Enhanced Chrome-specific styles */
+.chrome-browser .shadow-glow:hover {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.3), 0 0 8px rgba(255, 255, 255, 0.15) !important;
+  transition: all 0.25s ease-out !important;
+}
+
+/* All navbar styles are now handled directly in the Navbar component */
+/* No navbar styles here to avoid conflicts */
+
+/* Splash screen specific styles */
+body.bg-black {
+  background-color: #000000 !important;
+}
+
+/* Ensure no white flash during splash animation */
+html.splash-active, body.splash-active {
+  background-color: #000000 !important;
+}
+
+/* Animations with cross-browser compatibility */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@-webkit-keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@-moz-keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.animate-blink {
+  -webkit-animation: blink 1s step-end infinite;
+  -moz-animation: blink 1s step-end infinite;
+  animation: blink 1s step-end infinite;
+}
+
+/* Mobile-specific optimizations */
+@media (max-width: 768px) {
+  /* Hide elements that might cause performance issues on mobile */
+  .backdrop-blur-sm {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  
+  /* Enhance tap targets for mobile */
+  button, a, .cursor-pointer, [data-cursor-pointer="true"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Fix iOS Safari issues */
+@supports (-webkit-touch-callout: none) {
+  /* iOS Safari specific styles */
+  .min-h-screen {
+    min-height: -webkit-fill-available;
+    min-height: calc(var(--vh, 1vh) * 100); /* Fallback for iOS */
+  }
+  
+  /* Fix for sticky positioning in iOS */
+  .fixed {
+    position: fixed;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+  }
+  
+  /* Better touch area for interactive elements */
+  a, button, [data-cursor-pointer="true"] {
+    padding: 8px;
+    margin: -8px;
+  }
+  
+  /* Prevent text selection during taps */
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Browser-specific styles */
+html.firefox-browser .bg-gradient-to-r.text-transparent.bg-clip-text {
+  background-clip: text;
+  -moz-background-clip: text;
+}
+
+html.safari-browser .backdrop-blur-md {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+html.chrome-browser .backdrop-blur-md {
+  backdrop-filter: blur(8px);
+}
+
+/* Browser-specific fixes for UI elements (non-navbar) */
+
+/* Chrome-specific glass effect enhancements - much stronger */
+html.chrome-browser [aria-label="Scroll down to content"]:hover::before {
+  opacity: 1;
+  transform: scale(1.05);
+  background: rgba(255, 255, 255, 0.25);
+  box-shadow: 
+    0 0 20px rgba(139, 92, 246, 0.35),
+    0 0 30px rgba(255, 255, 255, 0.15);
+}
+
+/* Add another layer for Chrome specifically */
+html.chrome-browser [aria-label="Scroll down to content"]::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(139,92,246,0.1) 100%);
+  z-index: -2;
+}
+
+html.chrome-browser [aria-label="Scroll down to content"]:hover::after {
+  opacity: 1;
+}
+
+html.chrome-browser [aria-label="Scroll down to content"] .group:hover svg path {
+  stroke: #8b5cf6 !important; /* Brighter purple for Chrome */
+}
+
+html.chrome-browser [aria-label="Scroll down to content"] {
+  transform: translateZ(0); /* Force hardware acceleration in Chrome */
+}
+
+
+/* iOS-specific height handling */
+html.ios-device .min-h-screen {
+  min-height: calc(var(--vh, 1vh) * 100);
+}
+
+/* Use vh units correctly with CSS variable fallback */
+.min-h-screen {
+  min-height: 100vh; /* Fallback */
+  min-height: calc(var(--vh, 1vh) * 100);
+}
+
+/* Prevent text selection on interactive elements */
+button, .cursor-pointer, [data-cursor-pointer="true"] {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* Fix for Safari gradient text */
+.text-transparent.bg-clip-text {
+  -webkit-text-fill-color: transparent;
+}
+
+/* Utility for elements that should fade with the brand (prevents overlap) */
+.brand-fade {
+  opacity: var(--brand-opacity, 1);
+  transition: opacity 180ms linear;
 }
 

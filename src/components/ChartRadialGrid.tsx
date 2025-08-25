@@ -5,7 +5,7 @@ import { TrendingUp } from "lucide-react"
 // Add a global type augmentation for window.Recharts
 declare global {
   interface Window {
-    Recharts?: any
+    Recharts?: Record<string, unknown>
   }
 }
 
@@ -60,21 +60,9 @@ const chartConfig = {
   },
 } satisfies ChartConfig
 
+import { RadialBarChart, RadialBar, PolarGrid } from "recharts"
+
 export function ChartRadialGrid() {
-  // Access the global Recharts object
-  const { PolarGrid, RadialBar, RadialBarChart } = window.Recharts || {}
-
-  // If Recharts isn't loaded, show a loading message
-  if (!window.Recharts) {
-    return (
-      <Card className="flex flex-col">
-        <CardHeader className="items-center pb-0">
-          <CardTitle>Loading Chart...</CardTitle>
-        </CardHeader>
-      </Card>
-    )
-  }
-
   return (
     <Card className="flex flex-col">
       <CardHeader className="items-center pb-0">
