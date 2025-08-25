@@ -116,4 +116,3 @@ Below is a short, practical map of the primary files and why they exist. Use thi
 ---
 
 If you'd like, I can now move the working framer hover into `navigation-menu.tsx`, remove the `html.circle-hovering` suppression, or run a quick cross-browser test and report the results — tell me which and I'll make that change and run a typecheck.
-# Freelance
